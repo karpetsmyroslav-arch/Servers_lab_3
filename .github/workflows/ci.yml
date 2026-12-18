@@ -1,0 +1,65 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+
+      - name: Run Static Code Analysis (Linter)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Start database
+        run: docker compose up --detach --wait --wait-timeout 60 db
+
+      - name: Run tests
+        run: pytest
+
+      - name: Apply migrations and check that they match models
+        env:
+          FLASK_APP: app
+        run: |
+          flask db upgrade
+          flask db check
+
+      - name: Validate Docker Compose Configuration
+        run: docker compose config --quiet
+
+      - name: Build Docker Image
+        run: docker compose build
+
+      - name: Start container and check endpoints
+        run: |
+          docker compose up --detach --wait --wait-timeout 60
+          curl --fail --silent --show-error http://localhost:8080/healthz/live
+          curl --fail --silent --show-error http://localhost:8080/healthz/ready
+
+      - name: Run Bruno collection
+        working-directory: bruno_collection
+        run: npx --yes @usebruno/cli@4.4.0 run --env local
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs

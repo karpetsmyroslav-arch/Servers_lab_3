@@ -1,0 +1,39 @@
+info:
+  name: Filter by user and category
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{base_url}}/record?user_id={{user_id}}&category_id={{category_id}}"
+  params:
+    - name: user_id
+      value: "{{user_id}}"
+      type: query
+    - name: category_id
+      value: "{{category_id}}"
+      type: query
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("contains only matching records", function () {
+          const body = res.getBody();
+          expect(body.map((record) => record.id)).to.include(bru.getVar("record_id"));
+          body.forEach((record) => {
+            expect(record.user_id).to.equal(bru.getVar("user_id"));
+            expect(record.category_id).to.equal(bru.getVar("category_id"));
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,43 @@
+info:
+  name: Deposit
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base_url}}/user/:user_id/account/deposit"
+  params:
+    - name: user_id
+      value: "{{user_id}}"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "amount": 100.50
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("balance is increased", function () {
+          expect(res.getBody()).to.eql({
+            id: bru.getVar("account_id"),
+            user_id: bru.getVar("user_id"),
+            balance: "100.50",
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Поповнення рахунку. `amount` - від 0.01 до 1000000000, не більше двох знаків після коми.

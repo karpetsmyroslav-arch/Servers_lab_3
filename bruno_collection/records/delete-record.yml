@@ -1,0 +1,27 @@
+info:
+  name: Delete record
+  type: http
+  seq: 13
+
+http:
+  method: DELETE
+  url: "{{base_url}}/record/:record_id"
+  params:
+    - name: record_id
+      value: "{{record_id}}"
+      type: path
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 204", function () {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,7 @@
+flask
+flask-migrate
+flask-sqlalchemy
+gunicorn
+marshmallow
+psycopg[binary]
+sqlalchemy

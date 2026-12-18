@@ -1,0 +1,31 @@
+info:
+  name: Get record
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{base_url}}/record/:record_id"
+  params:
+    - name: record_id
+      value: "{{record_id}}"
+      type: path
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns requested record", function () {
+          expect(res.getBody().id).to.equal(bru.getVar("record_id"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

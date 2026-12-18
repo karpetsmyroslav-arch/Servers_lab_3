@@ -1,0 +1,38 @@
+info:
+  name: Spend from account
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{base_url}}/record"
+  body:
+    type: json
+    data: |-
+      {
+        "user_id": {{user_id}},
+        "category_id": {{category_id}},
+        "amount": 30.25
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 201", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("amount is debited", function () {
+          expect(res.getBody().amount).to.equal("30.25");
+          expect(res.getBody().remaining_balance).to.equal("70.25");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Витрата автоматично списується з рахунку; у відповіді є залишок `remaining_balance`.

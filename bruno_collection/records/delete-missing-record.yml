@@ -1,0 +1,32 @@
+info:
+  name: Delete missing record
+  type: http
+  seq: 15
+
+http:
+  method: DELETE
+  url: "{{base_url}}/record/:record_id"
+  params:
+    - name: record_id
+      value: "{{record_id}}"
+      type: path
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 404", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+        test("error is not_found", function () {
+          expect(res.getBody().error).to.equal("not_found");
+          expect(res.getBody().message).to.be.a("string");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
